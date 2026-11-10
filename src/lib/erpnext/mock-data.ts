@@ -69,104 +69,72 @@ export const mockOrders: Order[] = [
 // Mirrors the real content seeded into ERPNext's "Site Settings" doctype,
 // for local dev without ERPNext credentials configured.
 export const mockSiteSettings: SiteSettings = {
-  heroHeadline: "Heritage of Tasikmalaya, Modern Living.",
-  heroSubtext:
-    "Produk kurasi berkualitas dengan jaminan kehalalan, hadir di 16+ outlet dan kini dalam genggaman Anda.",
+  heroHeadline: "X-Tra Ordinary Shopping Ambience",
+  heroSubtext: "Fashion, kebutuhan harian, kasur & karpet, sampai elektronik. Belanja langsung di 16+ outlet X-SHA se-Priangan Timur, atau pesan lewat WhatsApp.",
   heroCtaPrimaryLabel: "Mulai Belanja Sekarang",
   heroCtaPrimaryLink: "/katalog",
   heroCtaSecondaryLabel: "Member Area",
   heroCtaSecondaryLink: "/akun",
   heroSlides: [
-    {
-      image: IMG.hero,
-      alt: "Etalase produk heritage Tasikmalaya di ruang ritel premium bernuansa violet",
-    },
-    {
-      image: IMG.office,
-      alt: "Interior kantor korporat X-SHA yang modern dengan aksen pencahayaan ungu",
-    },
+    { image: IMG.hero, alt: "Ilustrasi outlet X-SHA di tengah kota Tasikmalaya" },
+    { image: IMG.office, alt: "Outlet X-SHA tampak depan" },
   ],
 
-  whatsappNumber: "6288299633581",
-  contactPhoneDisplay: "+62 882-9963-3581",
+  whatsappNumber: "6282115048784",
+  contactPhoneDisplay: "+62 821-1504-8784",
   contactEmail: "info@x-sha.id",
   hqAddress: "Jl. Garut - Tasikmalaya No.103, Cintaraja, Kec. Singaparna, Tasikmalaya, Jawa Barat",
 
-  servicesHeading: "Layanan Eksklusif Kami",
+  servicesHeading: "Kenapa Belanja di X-SHA",
   services: [
-    { icon: "card_membership", label: "Membership", description: "Poin loyalitas tiap belanja" },
-    { icon: "redeem", label: "Promo Rutin", description: "Penawaran baru tiap minggu" },
-    { icon: "verified", label: "Produk Kurasi", description: "Seleksi ketat & halal" },
+    { icon: "egg", label: "Promo Telur", description: "Harga spesial tiap Senin & Kamis" },
+    { icon: "content_cut", label: "Gratis Vermak", description: "Untuk setiap belanja fashion" },
+    { icon: "local_shipping", label: "Gratis Ongkir", description: "Sampai 15 km dari outlet" },
+    { icon: "chat", label: "Pesan via WhatsApp", description: "Tanpa perlu keluar rumah" },
+    { icon: "card_membership", label: "Poin Member", description: "Terkumpul tiap belanja" },
     { icon: "storefront", label: "16+ Outlet", description: "Tersebar di Priangan Timur" },
-    { icon: "support_agent", label: "Layanan Ramah", description: "Tim siap membantu Anda" },
-    { icon: "chat", label: "Pesan via WhatsApp", description: "Order langsung dari keranjang" },
   ],
 
-  ctaBannerHeading: "Pelayanan Berkualitas di Setiap Kunjungan Anda",
-  ctaBannerBody:
-    "Dengan 16+ outlet fisik di seluruh wilayah, kami siap melayani Anda dengan standar profesional dan keramahtamahan.",
+  ctaBannerHeading: "Ada Outlet X-SHA di Dekat Anda",
+  ctaBannerBody: "16+ outlet tersebar di Tasikmalaya dan Priangan Timur. Cek stok di outlet terdekat sebelum berangkat, atau tanya dulu lewat WhatsApp.",
   ctaBannerButtonLabel: "Temukan Outlet Terdekat",
   ctaBannerButtonLink: "/kontak",
 
-  aboutHeroTitle: "Warisan Kepercayaan dari Tasikmalaya",
-  aboutHeroBody:
-    "PT. Meta Global Triasha, yang lebih dikenal sebagai X-SHA, telah melayani kebutuhan masyarakat sejak 2006. Berawal dari visi sederhana di Tasikmalaya, kami kini bertransformasi menjadi pemimpin ritel regional yang mengedepankan nilai-nilai kehalalan dan pelayanan prima.",
+  aboutHeroTitle: "X-Tra Ordinary Shopping Ambience",
+  aboutHeroBody: "PT. Meta Global Triasha, yang lebih dikenal sebagai X-SHA, berdiri di Tasikmalaya sejak 2006. Sekarang X-SHA punya 16+ outlet di Priangan Timur yang menjual fashion, kebutuhan harian, kasur & karpet, hingga elektronik, dengan produk yang terjamin halal.",
   aboutOfficeImage: IMG.office,
   aboutHighlights: [
-    {
-      icon: "storefront",
-      tone: "primary",
-      title: "16+ Outlet",
-      description:
-        "Tersebar strategis di wilayah Priangan Timur, melayani ribuan pelanggan setiap hari.",
-    },
-    {
-      icon: "verified",
-      tone: "secondary",
-      title: "Produk Kurasi",
-      description:
-        "Setiap item melalui proses seleksi ketat untuk memastikan kualitas dan kehalalan terbaik.",
-    },
-    {
-      icon: "thumb_up",
-      tone: "primary",
-      title: "Layanan Prima",
-      description:
-        "Dedikasi tim profesional untuk memberikan pengalaman belanja yang menyenangkan dan tulus.",
-    },
-    {
-      icon: "payments",
-      tone: "secondary",
-      title: "Promo Rutin",
-      description:
-        "Keuntungan lebih bagi pelanggan setia melalui berbagai program penawaran setiap minggu.",
-    },
+    { icon: "storefront", tone: "primary", title: "16+ Outlet", description: "Tersebar di Tasikmalaya dan sekitarnya, dari Singaparna sampai Ciawi." },
+    { icon: "verified", tone: "secondary", title: "Produk Kurasi", description: "Barang dipilih dulu sebelum masuk rak, termasuk memastikan kehalalannya." },
+    { icon: "thumb_up", tone: "primary", title: "Layanan Prima", description: "Tim di setiap outlet siap bantu Anda menemukan barang yang dicari." },
+    { icon: "payments", tone: "secondary", title: "Promo Rutin", description: "Ada promo baru setiap minggu, plus harga khusus untuk member." },
+    { icon: "local_shipping", tone: "primary", title: "Gratis Ongkir", description: "Nikmati Gratis Biaya Pengiriman hingga 15 KM untuk setiap belanja di X-Sha." },
+    { icon: "egg", tone: "primary", title: "Promo Telur Setiap Senin dan Kamis", description: "Setiap Senin & Kamis ada harga spesial untuk kebutuhan telur keluarga." },
+    { icon: "content_cut", tone: "primary", title: "Gratis Vermak", description: "Belanja fashion di X-Sha, vermak sesuai keinginanmu tanpa biaya tambahan!" },
+    { icon: "chat", tone: "primary", title: "Belanja Via Whatsapp", description: "Nggak perlu keluar rumah, kebutuhanmu bisa dipesan langsung lewat WhatsApp." },
   ],
   aboutMisi: [
-    "Menyediakan produk berkualitas tinggi dengan jaminan kehalalan yang konsisten.",
-    "Membangun ekosistem ritel yang inovatif berbasis teknologi dan keramahtamahan.",
-    "Mensejahterakan karyawan dan mitra melalui model bisnis yang inklusif.",
-    "Memberdayakan ekonomi komunitas lokal melalui kolaborasi UMKM.",
-    "Menjalankan operasional bisnis sesuai dengan prinsip-prinsip nilai Islami.",
+    "Menyediakan produk yang berkualitas dan halal",
+    "Memberikan pelayanan yang memuaskan & berkesan",
+    "Memberikan kesejahteraan kepada semua unsur yang terlibat ( Karyawan, Owner, Investor )",
+    "Memberikan manfaat yang besar untuk masyarakat lingkungan sekitar",
+    "Memberikan kontribusi terhadap kejayaan islam",
   ],
-  aboutVisiQuote:
-    "Menjadi perusahaan perdagangan multinasional yang terpercaya dengan fokus pada produk halal, memberikan nilai tambah berkelanjutan bagi seluruh pemangku kepentingan.",
-  statMemberCount: 40000,
+  aboutVisiQuote: "Menjadi perusahaan perdagangan multinasional yang menyediakan produk berkualitas dan halal untuk kebutuhan masyarakat di dunia dengan menjunjung tinggi prinsip-prinsip syariat agama islam.",
+  statMemberCount: 80000,
   statMemberLabel: "Member Setia",
   statProductCount: 65000,
   statProductLabel: "Item Produk",
   statEmployeeCount: 300,
   statEmployeeLabel: "Karyawan",
 
-  footerTagline:
-    "Heritage of Tasikmalaya sejak 2006. Menghadirkan produk berkualitas tinggi dengan sentuhan kearifan lokal di 16+ outlet kami.",
+  footerTagline: "X-Tra Ordinary Shopping Ambience sejak 2006. Menghadirkan produk berkualitas tinggi dengan sentuhan kearifan lokal di 16+ outlet kami.",
   instagramUrl: "https://www.instagram.com/xsha.id/?hl=id",
   youtubeUrl: "https://www.youtube.com/channel/UCS2M2DshFeW2yWKo5JVuRUw",
-  copyrightSuffix: "X-SHA. Heritage of Tasikmalaya. All Rights Reserved.",
+  copyrightSuffix: "X-SHA. X-Tra Ordinary Shopping Ambience. All Rights Reserved.",
 
   promoPageHeading: "Penawaran Terbaik Untuk Anda",
-  promoPageSubtext:
-    "Harga spesial berlaku terbatas di seluruh outlet X-SHA dan pemesanan online via WhatsApp.",
+  promoPageSubtext: "Harga spesial berlaku terbatas di seluruh outlet X-SHA dan pemesanan online via WhatsApp.",
   katalogPageHeading: "Katalog Filter",
   katalogPageSubtext: "Temukan kebutuhan Anda",
   blogPageHeading: "Blog X-SHA",

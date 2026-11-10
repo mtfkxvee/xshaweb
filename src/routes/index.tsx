@@ -31,13 +31,13 @@ export const Route = createFileRoute("/")({
     const heroImage = loaderData?.heroSlides[0]?.image ?? IMG.hero;
     return {
       meta: [
-        { title: "X-SHA | X-TRA ORDINARY SHOPPING AMBIENCE" },
+        { title: "X-SHA | X-Tra Ordinary Shopping Ambience" },
         {
           name: "description",
           content:
-            "Belanja fashion, kebutuhan harian, kasur & karpet, hingga elektronik di X-SHA Tasikmalaya. 16+ outlet, 65.000+ item, 40.000+ member sejak 2006.",
+            "Belanja fashion, kebutuhan harian, kasur & karpet, hingga elektronik di X-SHA Tasikmalaya. 16+ outlet, 65.000+ item, 80.000+ member sejak 2006.",
         },
-        { property: "og:title", content: "X-SHA | X-TRA ORDINARY SHOPPING AMBIENCE" },
+        { property: "og:title", content: "X-SHA | X-Tra Ordinary Shopping Ambience" },
         {
           property: "og:description",
           content:
@@ -102,10 +102,10 @@ function Beranda() {
           >
             <CarouselContent className="-ml-0">
               {settings.heroSlides.map((slide, i) => (
-                <CarouselItem key={slide.alt} className="pl-0">
+                <CarouselItem key={slide.image} className="pl-0">
                   <img
                     src={slide.image}
-                    alt={slide.alt}
+                    alt={slide.alt || "Outlet X-SHA"}
                     width={1440}
                     height={440}
                     // Only the first slide is the actual LCP candidate —

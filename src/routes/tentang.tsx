@@ -9,16 +9,16 @@ import { useSiteSettings } from "@/hooks/use-site-settings";
 export const Route = createFileRoute("/tentang")({
   head: () => ({
     meta: [
-      { title: "Tentang Kami | X-SHA Heritage of Tasikmalaya" },
+      { title: "Tentang Kami | X-SHA" },
       {
         name: "description",
         content:
-          "PT. Meta Global Triasha (X-SHA) melayani sejak 2006: 16+ outlet, 65.000+ item, 40.000+ member setia dengan komitmen produk halal.",
+          "PT. Meta Global Triasha (X-SHA) melayani sejak 2006: 16+ outlet, 65.000+ item, 80.000+ member setia dengan komitmen produk halal.",
       },
-      { property: "og:title", content: "Tentang Kami | X-SHA Heritage of Tasikmalaya" },
+      { property: "og:title", content: "Tentang Kami | X-SHA" },
       {
         property: "og:description",
-        content: "Visi, misi, dan perjalanan X-SHA sebagai pemimpin ritel regional Priangan Timur.",
+        content: "Visi, misi, dan cerita X-SHA, toko ritel Tasikmalaya sejak 2006.",
       },
       { property: "og:image", content: IMG.office },
       { name: "twitter:image", content: IMG.office },
@@ -46,7 +46,7 @@ function Tentang() {
             <div className="relative h-64 overflow-hidden rounded-3xl border border-white/30 md:h-96">
               <img
                 src={settings.aboutOfficeImage}
-                alt="Interior kantor korporat X-SHA yang modern dengan aksen pencahayaan ungu"
+                alt="Outlet X-SHA tampak depan"
                 className="h-full w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-primary/20 to-transparent" />

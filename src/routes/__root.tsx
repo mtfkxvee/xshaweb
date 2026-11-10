@@ -9,6 +9,8 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { getSiteSettings } from "../lib/erpnext/site-settings";
+import { mockSiteSettings } from "../lib/erpnext/mock-data";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -78,16 +80,28 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  // Site Settings are fetched here so the server-rendered HTML of every page
+  // (header, footer, Tentang, ...) already contains the ERPNext content.
+  // Before this, useSiteSettings() only fetched on the client, so the SSR
+  // HTML (what crawlers and slow connections see) showed mock-data.ts.
+  loader: async () => {
+    try {
+      return { siteSettings: await getSiteSettings() };
+    } catch {
+      return { siteSettings: mockSiteSettings };
+    }
+  },
+  staleTime: 60_000,
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "google-site-verification", content: "FmYW0jg7j47V8mqryG7ctV37bp88db4xRkf3I_UdBt4" },
-      { title: "X-SHA | Heritage of Tasikmalaya" },
+      { title: "X-SHA | X-Tra Ordinary Shopping Ambience" },
       {
         name: "description",
         content:
-          "X-SHA, ritel heritage Tasikmalaya sejak 2006. Katalog produk kurasi, promo member, dan 16+ outlet.",
+          "X-SHA, toko ritel Tasikmalaya sejak 2006: fashion, kebutuhan harian, kasur & karpet, hingga elektronik di 16+ outlet Priangan Timur.",
       },
       { name: "author", content: "X-SHA" },
       { property: "og:type", content: "website" },

@@ -12,7 +12,7 @@ export function AnimatedNumber({
   className?: string;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const [display, setDisplay] = useState(0);
+  const [display, setDisplay] = useState(value);
   const started = useRef(false);
 
   useEffect(() => {
@@ -34,10 +34,16 @@ export function AnimatedNumber({
       requestAnimationFrame(tick);
     };
 
+    // Already visible on first paint: keep the real number instead of
+    // flashing it back to 0. The server-rendered HTML always carries the
+    // real value (no more "0+" for crawlers or before hydration).
     if (el.getBoundingClientRect().top < window.innerHeight) {
-      animate();
+      setDisplay(value);
       return;
     }
+
+    // Off-screen: reset to 0 (not visible yet) and count up on scroll.
+    setDisplay(0);
 
     const observer = new IntersectionObserver(
       ([entry]) => {
