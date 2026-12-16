@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getProducts, type ProductQuery } from "@/lib/erpnext/products";
+import { getProducts, parseScope, type ProductQuery } from "@/lib/erpnext/products";
 import { corsPreflight, json, proxyPrivateImage } from "@/lib/erpnext/mobile-request";
 
 export const Route = createFileRoute("/api/mobile/products")({
@@ -14,6 +14,7 @@ export const Route = createFileRoute("/api/mobile/products")({
           itemGroup: p.get("itemGroup") ?? undefined,
           itemGroupIsGroup: p.get("itemGroupIsGroup") === "1",
           warehouse: p.get("warehouse") ?? undefined,
+          scope: parseScope(p.get("scope")),
           sort: (p.get("sort") as ProductQuery["sort"]) ?? undefined,
           page: p.get("page") ? Number(p.get("page")) : undefined,
           pageSize: p.get("pageSize") ? Number(p.get("pageSize")) : undefined,

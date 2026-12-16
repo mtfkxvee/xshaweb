@@ -61,6 +61,10 @@ export type ProductQuery = {
   // stock there (Bin.actual_qty > 0). The quantity itself is never
   // exposed to the client — it's only used as a filter.
   warehouse?: string;
+  // Optional top-level Item Groups to stay within (each with everything
+  // under it) — the mobile app is FMCG-only and sends FOOD, NONFOOD, FRESH.
+  // Left out, nothing changes (the website never sends it).
+  scope?: string[];
   page?: number;
   pageSize?: number;
   sort?: "relevance" | "price_asc" | "price_desc";
@@ -86,6 +90,59 @@ async function resolveItemGroupNames(itemGroup: string, isGroup: boolean): Promi
     },
   });
   return new Set(res.data.map((g) => g.name));
+}
+
+// ---- Category scope ------------------------------------------------------
+
+const MAX_SCOPE_ROOTS = 20;
+
+// "FOOD,NONFOOD,FRESH" → ["FOOD", "NONFOOD", "FRESH"]; nothing usable → undefined.
+export function parseScope(raw: string | null | undefined): string[] | undefined {
+  if (!raw) return undefined;
+  const roots = [
+    ...new Set(
+      raw
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    ),
+  ].slice(0, MAX_SCOPE_ROOTS);
+  return roots.length > 0 ? roots : undefined;
+}
+
+// The Item Group tree changes rarely; resolving a scope costs one request
+// per root, so keep the answer for a while.
+const SCOPE_TTL_MS = 10 * 60_000;
+const scopeCache = new Map<string, { names: Set<string>; at: number }>();
+
+// Every Item Group name inside the given roots, the roots included.
+export async function resolveScopeGroupNames(roots: string[]): Promise<Set<string>> {
+  const key = [...roots].sort().join("|");
+  const hit = scopeCache.get(key);
+  if (hit && Date.now() - hit.at < SCOPE_TTL_MS) return hit.names;
+  const results = await Promise.all(
+    roots.map((root) =>
+      erpRequest<{ data: { name: string }[] }>("/api/resource/Item Group", {
+        params: {
+          fields: jsonFields(["name"]),
+          filters: jsonFilters([["name", "descendants of (inclusive)", root]]),
+          limit_page_length: "0",
+        },
+      }),
+    ),
+  );
+  const names = new Set(results.flatMap((r) => r.data.map((g) => g.name)));
+  scopeCache.set(key, { names, at: Date.now() });
+  return names;
+}
+
+// No scope means everything is in scope.
+export function inScope(itemGroup: string | null | undefined, names: Set<string> | null): boolean {
+  return !names || (!!itemGroup && names.has(itemGroup));
+}
+
+async function scopeNamesFor(scope: string[] | undefined): Promise<Set<string> | null> {
+  return scope && scope.length > 0 ? resolveScopeGroupNames(scope) : null;
 }
 
 type ErpBinRow = {
@@ -273,9 +330,10 @@ async function getProductsInStock(
   pageSize: number,
   erpBaseUrl: string,
 ): Promise<ProductPage> {
-  const [stockRows, groupNames] = await Promise.all([
+  const [stockRows, groupNames, scopeNames] = await Promise.all([
     loadStockRows(data.warehouse as string),
     data.itemGroup ? resolveItemGroupNames(data.itemGroup, Boolean(data.itemGroupIsGroup)) : null,
+    scopeNamesFor(data.scope),
   ]);
 
   const search = data.search?.toLowerCase();
@@ -284,6 +342,7 @@ async function getProductsInStock(
       r.disabled === 0 &&
       r.is_sales_item === 1 &&
       (!groupNames || groupNames.has(r.item_group)) &&
+      inScope(r.item_group, scopeNames) &&
       (!search ||
         r.item_name.toLowerCase().includes(search) ||
         r.item_group.toLowerCase().includes(search)),
@@ -340,6 +399,11 @@ export const getProducts = createServerFn({ method: "GET" })
       // A leaf Sub Category has no descendants, so "descendants of" would
       // wrongly return nothing for it — only branches use that operator.
       filters.push(["item_group", data.itemGroupIsGroup ? "descendants of" : "=", data.itemGroup]);
+    }
+    const scopeNames = await scopeNamesFor(data.scope);
+    if (scopeNames) {
+      if (scopeNames.size === 0) return { products: [], total: 0 };
+      filters.push(["item_group", "in", [...scopeNames]]);
     }
 
     const orderBy =
@@ -563,7 +627,7 @@ function discountFor(rule: ErpPricingRule, oldPrice: number) {
 // would require paging through every item in the group, which isn't worth
 // the request volume until confirmed there are real ones in use.
 export const getPromoProducts = createServerFn({ method: "GET" })
-  .validator((input: { warehouse?: string } | undefined) => input)
+  .validator((input: { warehouse?: string; scope?: string[] } | undefined) => input)
   .handler(async ({ data }): Promise<PromoProduct[]> => {
     setResponseHeader("Cache-Control", CACHE_SHORT);
 
@@ -582,6 +646,7 @@ export const getPromoProducts = createServerFn({ method: "GET" })
     const config = getErpnextConfig()!;
     const today = erpToday();
     const warehouse = data?.warehouse;
+    const scopeNames = await scopeNamesFor(data?.scope);
     const TARGET = 8;
 
     // Without a warehouse filter, the first 10 active rules are plenty (any
@@ -599,7 +664,8 @@ export const getPromoProducts = createServerFn({ method: "GET" })
           ["valid_from", "<=", today],
           ["valid_upto", ">=", today],
         ]),
-        limit_page_length: warehouse ? "80" : String(TARGET + 2),
+        // Filtering (by stock or scope) throws candidates away, so look further.
+        limit_page_length: warehouse || scopeNames ? "80" : String(TARGET + 2),
       },
     });
 
@@ -644,6 +710,26 @@ export const getPromoProducts = createServerFn({ method: "GET" })
           if (!inStock.has(code)) promoItemCodes.delete(code);
         }
       }
+
+      const remaining = batchCodes.filter((code) => promoItemCodes.has(code));
+      if (scopeNames && remaining.length > 0) {
+        const groupsRes = await erpRequest<{ data: { name: string; item_group: string }[] }>(
+          "/api/resource/Item",
+          {
+            params: {
+              fields: jsonFields(["name", "item_group"]),
+              filters: jsonFilters([["name", "in", remaining]]),
+              limit_page_length: "0",
+            },
+          },
+        );
+        const allowed = new Set(
+          groupsRes.data.filter((i) => inScope(i.item_group, scopeNames)).map((i) => i.name),
+        );
+        for (const code of remaining) {
+          if (!allowed.has(code)) promoItemCodes.delete(code);
+        }
+      }
     }
 
     const itemCodes = [...promoItemCodes.keys()].slice(0, TARGET);
@@ -681,7 +767,7 @@ export type PromoRuleProducts = {
 // behind a clicked promo banner), instead of the aggregated top-N deals used
 // on the homepage/promo grid.
 export const getPromoRuleProducts = createServerFn({ method: "GET" })
-  .validator((input: { ruleId: string; warehouse?: string }) => input)
+  .validator((input: { ruleId: string; warehouse?: string; scope?: string[] }) => input)
   .handler(async ({ data }): Promise<PromoRuleProducts | null> => {
     setResponseHeader("Cache-Control", CACHE_SHORT);
 
@@ -745,9 +831,13 @@ export const getPromoRuleProducts = createServerFn({ method: "GET" })
       return { ...mapItemToProduct(item, config.url), oldPrice, price, discountPercent };
     });
 
+    const scopeNames = await scopeNamesFor(data.scope);
     return {
       rule: { id: rule.name, title: rule.title },
-      products: await filterInStock(products, data.warehouse),
+      products: await filterInStock(
+        products.filter((p) => inScope(p.category, scopeNames)),
+        data.warehouse,
+      ),
     };
   });
 
@@ -760,11 +850,53 @@ export type PromoBanner = {
 // A banner is a Pricing Rule with an image attached via its
 // "custom_banner_promo" field. Rules without that field set are not
 // fabricated into a banner — the whole section is omitted when none qualify.
-export const getPromoBanners = createServerFn({ method: "GET" }).handler(
-  async (): Promise<PromoBanner[]> => {
+const BANNERS_SHOWN = 6;
+
+// With a scope, a banner is kept only if its promo covers something inside
+// it: an item (Item Code rules) or a group (Item Group rules) in scope.
+// Transaction-wide rules apply to everything, so they always stay.
+async function bannersInScope<T extends { id: string }>(
+  banners: T[],
+  scopeNames: Set<string>,
+): Promise<T[]> {
+  const rules = await Promise.all(
+    banners.map((b) =>
+      erpRequest<{ data: ErpPricingRule }>(`/api/resource/Pricing Rule/${encodeURIComponent(b.id)}`, {})
+        .then((r) => r.data)
+        .catch(() => null),
+    ),
+  );
+  const codes = [...new Set(rules.flatMap((r) => (r?.apply_on === "Item Code" ? (r.items ?? []) : [])).map((i) => i.item_code))];
+  const groupOf = new Map<string, string>();
+  if (codes.length > 0) {
+    const res = await erpRequest<{ data: { name: string; item_group: string }[] }>("/api/resource/Item", {
+      params: {
+        fields: jsonFields(["name", "item_group"]),
+        filters: jsonFilters([["name", "in", codes]]),
+        limit_page_length: "0",
+      },
+    });
+    for (const i of res.data) groupOf.set(i.name, i.item_group);
+  }
+  return banners.filter((_, idx) => {
+    const rule = rules[idx];
+    if (!rule) return false;
+    if (rule.apply_on === "Transaction") return true;
+    if (rule.apply_on === "Item Group") {
+      return (rule.item_groups ?? []).some((g) => scopeNames.has(g.item_group));
+    }
+    return (rule.items ?? []).some((i) => inScope(groupOf.get(i.item_code), scopeNames));
+  });
+}
+
+export const getPromoBanners = createServerFn({ method: "GET" })
+  .validator((input: { scope?: string[] } | undefined) => input)
+  .handler(async ({ data }): Promise<PromoBanner[]> => {
     setResponseHeader("Cache-Control", CACHE_MEDIUM);
 
     if (!isErpnextConfigured()) return [];
+
+    const scopeNames = await scopeNamesFor(data?.scope);
 
     const config = getErpnextConfig()!;
     const today = erpToday();
@@ -780,17 +912,19 @@ export const getPromoBanners = createServerFn({ method: "GET" }).handler(
           ["valid_upto", ">=", today],
           ["custom_banner_promo", "is", "set"],
         ]),
-        limit_page_length: "6",
+        // Scoping drops some, so fetch a few more to still fill the slots.
+        limit_page_length: scopeNames ? "20" : String(BANNERS_SHOWN),
       },
     });
 
-    return res.data.map((r) => ({
+    const banners = res.data.map((r) => ({
       id: r.name,
       title: r.title,
       image: `${config.url}${r.custom_banner_promo}`,
     }));
-  },
-);
+    if (!scopeNames) return banners;
+    return (await bannersInScope(banners, scopeNames)).slice(0, BANNERS_SHOWN);
+  });
 
 const ROOT_ITEM_GROUP = "All Item Groups";
 

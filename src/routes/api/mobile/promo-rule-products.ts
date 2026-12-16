@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getPromoRuleProducts } from "@/lib/erpnext/products";
+import { getPromoRuleProducts, parseScope } from "@/lib/erpnext/products";
 import { corsPreflight, json, proxyPrivateImage } from "@/lib/erpnext/mobile-request";
 
 export const Route = createFileRoute("/api/mobile/promo-rule-products")({
@@ -12,7 +12,8 @@ export const Route = createFileRoute("/api/mobile/promo-rule-products")({
         const warehouse = url.searchParams.get("warehouse") ?? undefined;
         if (!ruleId) return json({ message: "ruleId wajib diisi." }, { status: 400 });
 
-        const result = await getPromoRuleProducts({ data: { ruleId, warehouse } });
+        const scope = parseScope(url.searchParams.get("scope"));
+        const result = await getPromoRuleProducts({ data: { ruleId, warehouse, scope } });
         if (!result) return json({ message: "Promo tidak ditemukan." }, { status: 404 });
 
         return json({
