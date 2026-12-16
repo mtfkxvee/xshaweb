@@ -434,23 +434,32 @@ export const getProducts = createServerFn({ method: "GET" })
       ]);
     }
 
-    const [listRes, countRes] = await Promise.all([
-      erpRequest<{ data: ErpItem[] }>("/api/resource/Item", { params }),
-      erpRequest<{ message: number }>("/api/method/frappe.client.get_count", {
-        params: {
-          doctype: "Item",
-          filters: jsonFilters(filters),
-          ...(data.search
-            ? {
-                or_filters: jsonFilters([
-                  ["item_name", "like", `%${data.search}%`],
-                  ["item_group", "like", `%${data.search}%`],
-                ]),
-              }
-            : {}),
-        },
-      }),
-    ]);
+    const countParams: Record<string, string> = {
+      doctype: "Item",
+      filters: jsonFilters(filters),
+      ...(params.or_filters ? { or_filters: params.or_filters } : {}),
+    };
+
+    // A scope expands to hundreds of Item Group names (FOOD alone is ~170),
+    // which overflows ERPNext's URL limit as a GET query string. Scoped
+    // requests send the same arguments as a POST body instead.
+    const [listRes, countRes] = scopeNames
+      ? await Promise.all([
+          erpRequest<{ message: ErpItem[] }>("/api/method/frappe.client.get_list", {
+            method: "POST",
+            body: { doctype: "Item", ...params },
+          }).then((res) => ({ data: res.message })),
+          erpRequest<{ message: number }>("/api/method/frappe.client.get_count", {
+            method: "POST",
+            body: countParams,
+          }),
+        ])
+      : await Promise.all([
+          erpRequest<{ data: ErpItem[] }>("/api/resource/Item", { params }),
+          erpRequest<{ message: number }>("/api/method/frappe.client.get_count", {
+            params: countParams,
+          }),
+        ]);
 
     const discounts = await getActiveDiscounts(listRes.data.map((item) => item.name));
 
